@@ -1,0 +1,169 @@
+{
+  "project": "Gravitas Spatial",
+  "package": "com.achbj.gravitas",
+  "avd": "Pico_Space_6_3",
+  "timestampUtc": "2026-12-27T18:32:45Z",
+  "checks": {
+    "spatialUiCompliance": {
+      "passed": true,
+      "hasPicoTheme": true,
+      "forbiddenMaterialHits": []
+    },
+    "gradleTestAndBuild": {
+      "passed": true,
+      "elapsedSec": 15.09,
+      "apkBytes": 34448939,
+      "tail": [
+        "> Task :app:processDebugUnitTestJavaRes UP-TO-DATE",
+        "> Task :app:testDebugUnitTest",
+        "> Task :app:mergeProjectDexDebug",
+        "> Task :app:packageDebug",
+        "> Task :app:createDebugApkListingFileRedirect UP-TO-DATE",
+        "> Task :app:assembleDebug",
+        "",
+        "BUILD SUCCESSFUL in 14s",
+        "44 actionable tasks: 7 executed, 37 up-to-date",
+        ""
+      ]
+    },
+    "emulatorStart": {
+      "passed": true,
+      "elapsedSec": 17.77,
+      "deviceId": "emulator-5554",
+      "bundleVersion": "6.3.1"
+    },
+    "runtimeHealth": {
+      "passed": true,
+      "targetType": "emulator",
+      "runtimePssKb": 551867
+    },
+    "archIntactBefore": {
+      "passed": true,
+      "elapsedSec": 1.37,
+      "path": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/arch_intact_100.png",
+      "valid": true,
+      "width": 1920,
+      "height": 1080,
+      "bytes": 2114521,
+      "telemetry": {
+        "integrityPct": 56,
+        "collisionHits": 20,
+        "peakImpulseNs": 11.4
+      }
+    },
+    "recordStart": {
+      "passed": true,
+      "elapsedSec": 0.4,
+      "sessionId": "emu-6f3fe3e7-d845-4c79-8e39-111843af73d4"
+    },
+    "archCannonballStrike": {
+      "passed": true,
+      "click": {
+        "passed": true,
+        "keywords": [
+          "fire cannonball"
+        ],
+        "nodeName": "Run Physics Action Fire Cannonball Fire Cannonball",
+        "elapsedSec": 4.41,
+        "changed": true,
+        "errors": [],
+        "stderrTail": ""
+      },
+      "telemetry": {
+        "integrityPct": 44,
+        "collisionHits": 50,
+        "peakImpulseNs": 46.2
+      },
+      "capture": {
+        "passed": true,
+        "elapsedSec": 1.35,
+        "path": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/arch_after_strike.png",
+        "valid": true,
+        "width": 1920,
+        "height": 1080,
+        "bytes": 2113420
+      }
+    },
+    "zeroGravityDrift": {
+      "passed": true,
+      "click": {
+        "passed": true,
+        "keywords": [
+          "set gravity zero-g"
+        ],
+        "nodeName": "Set Gravity Zero-G Zero-G",
+        "elapsedSec": 4.29,
+        "changed": true,
+        "errors": [],
+        "stderrTail": ""
+      },
+      "telemetry": {
+        "integrityPct": 0,
+        "collisionHits": 50,
+        "peakImpulseNs": 46.2
+      },
+      "capture": {
+        "passed": true,
+        "elapsedSec": 1.39,
+        "path": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/zero_g_float.png",
+        "valid": true,
+        "width": 1920,
+        "height": 1080,
+        "bytes": 2087299
+      }
+    },
+    "reinforceArch": {
+      "passed": true,
+      "click": {
+        "passed": true,
+        "keywords": [
+          "reinforce"
+        ],
+        "nodeName": "Reinforce And Reset Structure Reinforce Arch",
+        "elapsedSec": 4.34,
+        "changed": true,
+        "errors": [],
+        "stderrTail": ""
+      },
+      "telemetry": {
+        "integrityPct": 55,
+        "collisionHits": 28,
+        "peakImpulseNs": 10.4
+      },
+      "capture": {
+        "passed": true,
+        "elapsedSec": 1.35,
+        "path": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/reinforced_arch.png",
+        "valid": true,
+        "width": 1920,
+        "height": 1080,
+        "bytes": 2116577
+      }
+    },
+    "cameraShowcasePan": {
+      "passed": true,
+      "elapsedSec": 8.84
+    },
+    "recordStop": {
+      "passed": true,
+      "elapsedSec": 0.75,
+      "outPath": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/gravitas_spatial_demo.mp4",
+      "bytes": 24179002,
+      "duration": 43.6
+    },
+    "installAndLaunch": {
+      "passed": true,
+      "installSec": 0.94,
+      "launchSec": 1.02,
+      "inForeground": true,
+      "crashLines": [],
+      "physicsLogs": [
+        "I/GravitasStage( 3242): Launched projectile cannonball_1 (8.0kg) v=(6.0, 0.35, 0.0)",
+        "I/GravitasStage( 3242): Gravity switched to Zero-G: 0.0 m/s^2",
+        "I/GravitasStage( 3242): Gravity switched to Earth: -9.81 m/s^2"
+      ]
+    }
+  },
+  "passed": true,
+  "emulatorStopped": true
+}
