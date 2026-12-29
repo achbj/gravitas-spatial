@@ -38,6 +38,7 @@ google-services.json
 agent-harness/artifacts/
 .agents/
 assets_src/
+assets_src_v2/
 icon_src/
 PICO-SPATIAL-AGENTIC-TOOLS.AGENTS.md
 GEMINI.md

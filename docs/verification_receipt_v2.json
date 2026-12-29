@@ -1,0 +1,210 @@
+{
+  "project": "Gravitas Spatial v2.0",
+  "package": "com.achbj.gravitas",
+  "avd": "Pico_Space_6_3",
+  "timestampUtc": "2026-12-29T09:26:58Z",
+  "checks": {
+    "spatialUiCompliance": {
+      "passed": true,
+      "hasPicoTheme": true,
+      "forbiddenMaterialHits": []
+    },
+    "gradleTestAndBuild": {
+      "passed": true,
+      "elapsedSec": 14.62,
+      "apkBytes": 35914543,
+      "tail": [
+        "> Task :app:createDebugApkListingFileRedirect UP-TO-DATE",
+        "> Task :app:assembleDebug",
+        "> Task :app:compileDebugUnitTestKotlin",
+        "> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE",
+        "> Task :app:processDebugUnitTestJavaRes UP-TO-DATE",
+        "> Task :app:testDebugUnitTest",
+        "",
+        "BUILD SUCCESSFUL in 14s",
+        "44 actionable tasks: 8 executed, 36 up-to-date",
+        ""
+      ]
+    },
+    "emulatorStart": {
+      "passed": true,
+      "elapsedSec": 20.66,
+      "deviceId": "emulator-5554",
+      "bundleVersion": "6.3.1"
+    },
+    "runtimeHealth": {
+      "passed": true,
+      "targetType": "emulator",
+      "runtimePssKb": 544834
+    },
+    "gen1StabilityGate": {
+      "passed": true,
+      "telemetry": {
+        "generation": 1,
+        "missionStatus": "READY",
+        "coreSeated": true,
+        "integrityPct": 100,
+        "collisionHits": 0,
+        "peakImpulseNs": 0.0
+      },
+      "capture": {
+        "passed": true,
+        "elapsedSec": 1.48,
+        "path": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/gen1_standing_100.png",
+        "valid": true,
+        "width": 1920,
+        "height": 1080,
+        "bytes": 2239950
+      }
+    },
+    "recordStart": {
+      "passed": true,
+      "elapsedSec": 0.43,
+      "sessionId": "emu-88debf97-ff5f-4e9c-8bcd-22ddcf249201"
+    },
+    "gen1DirectStrikeGate": {
+      "passed": true,
+      "click": {
+        "passed": true,
+        "keywords": [
+          "fire rail cannon"
+        ],
+        "nodeName": "Fire Rail Cannon Fire Cannon",
+        "elapsedSec": 5.25,
+        "changed": true,
+        "errors": [],
+        "stderrTail": ""
+      },
+      "telemetry": {
+        "generation": 1,
+        "missionStatus": "CORE LOST",
+        "coreSeated": false,
+        "integrityPct": 50,
+        "collisionHits": 22,
+        "peakImpulseNs": 28.7
+      },
+      "capture": {
+        "passed": true,
+        "elapsedSec": 1.37,
+        "path": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/gen1_collapsed.png",
+        "valid": true,
+        "width": 1920,
+        "height": 1080,
+        "bytes": 2272297
+      }
+    },
+    "gen2AiRedesignGate": {
+      "passed": false,
+      "click": {
+        "passed": true,
+        "keywords": [
+          "ai diagnose and redesign"
+        ],
+        "nodeName": "AI Diagnose And Redesign Structure AI Redesign & Build",
+        "elapsedSec": 4.6,
+        "changed": true,
+        "errors": [],
+        "stderrTail": ""
+      },
+      "telemetry": {
+        "generation": 1,
+        "missionStatus": "READY",
+        "coreSeated": true,
+        "integrityPct": 100,
+        "collisionHits": 0,
+        "peakImpulseNs": 0.0
+      },
+      "capture": {
+        "passed": true,
+        "elapsedSec": 1.49,
+        "path": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/gen2_redesigned_100.png",
+        "valid": true,
+        "width": 1920,
+        "height": 1080,
+        "bytes": 2250964
+      }
+    },
+    "gen2SurvivalGate": {
+      "passed": true,
+      "click": {
+        "passed": true,
+        "keywords": [
+          "fire rail cannon"
+        ],
+        "nodeName": "Fire Rail Cannon Fire Cannon",
+        "elapsedSec": 4.5,
+        "changed": true,
+        "errors": [],
+        "stderrTail": ""
+      },
+      "telemetry": {
+        "generation": 1,
+        "missionStatus": "CORE SAVED",
+        "coreSeated": true,
+        "integrityPct": 71,
+        "collisionHits": 22,
+        "peakImpulseNs": 31.6
+      },
+      "capture": {
+        "passed": true,
+        "elapsedSec": 1.3,
+        "path": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/gen2_core_saved.png",
+        "valid": true,
+        "width": 1920,
+        "height": 1080,
+        "bytes": 2258757
+      }
+    },
+    "zeroGravityShowcase": {
+      "passed": true,
+      "click": {
+        "passed": true,
+        "keywords": [
+          "set gravity zero-g"
+        ],
+        "nodeName": "Set Gravity Zero-G Zero-G",
+        "elapsedSec": 4.46,
+        "changed": true,
+        "errors": [],
+        "stderrTail": ""
+      },
+      "capture": {
+        "passed": true,
+        "elapsedSec": 1.37,
+        "path": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/gen2_zero_g_float.png",
+        "valid": true,
+        "width": 1920,
+        "height": 1080,
+        "bytes": 2237095
+      }
+    },
+    "cameraShowcasePan": {
+      "passed": true,
+      "elapsedSec": 8.82
+    },
+    "recordStop": {
+      "passed": true,
+      "elapsedSec": 0.84,
+      "outPath": "/Users/achbj/Work/Competition/PICO_Space_Program/gravitas-spatial/agent-harness/artifacts/gravitas_v2_demo.mp4",
+      "bytes": 30815769,
+      "duration": 55.8
+    },
+    "installAndLaunch": {
+      "passed": true,
+      "installSec": 0.76,
+      "launchSec": 1.15,
+      "inForeground": true,
+      "crashLines": [],
+      "physicsLogs": [
+        "I/GravitasStage( 3263): Blueprint Gen 1 (Unbraced Aqueduct (Gen 1)) assembled: 4 rigid bodies at 100% equilibrium",
+        "I/GravitasStage( 3263): Launched projectile cannonball_1 (8.0kg) pos=(-0.38220698,0.9505503,-2.36) v=(6.176407, 0.5403656, -0.0)",
+        "I/GravitasStage( 3263): Gravity switched to Earth: -9.81 m/s^2",
+        "I/GravitasStage( 3263): Blueprint Gen 2 (Bumper-Shielded Citadel (Gen 2)) assembled: 7 rigid bodies at 100% equilibrium",
+        "I/GravitasStage( 3263): Launched projectile cannonball_1 (8.0kg) pos=(-0.38220698,0.9505503,-2.36) v=(6.176407, 0.5403656, -0.0)",
+        "I/GravitasStage( 3263): Gravity switched to Zero-G: 0.0 m/s^2"
+      ]
+    }
+  },
+  "passed": false,
+  "emulatorStopped": true
+}

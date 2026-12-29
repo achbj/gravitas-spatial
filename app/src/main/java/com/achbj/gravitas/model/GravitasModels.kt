@@ -7,34 +7,42 @@ enum class PlanetGravity(
     val description: String,
 ) {
     EARTH("Earth", -9.81f, "1.00 g", "Standard terrestrial gravity (-9.81 m/s²)"),
-    MARS("Mars", -3.72f, "0.38 g", "Martian low gravity — slower arcs & softer topples"),
-    MOON("Moon", -1.62f, "0.17 g", "Lunar micro-gravity — dramatic slow-motion impacts"),
-    ZERO_G("Zero-G", 0.0f, "0.00 g", "Orbital microgravity — weightless drift after impulse"),
+    MARS("Mars", -3.72f, "0.38 g", "Martian gravity — flatter trajectory & lighter debris"),
+    MOON("Moon", -1.62f, "0.17 g", "Lunar micro-gravity — long parabolic arcs"),
+    ZERO_G("Zero-G", 0.0f, "0.00 g", "Orbital microgravity — straight-line beam & weightless drift"),
 }
 
-enum class LabExperiment(
+enum class EngineeringChallenge(
     val id: String,
     val title: String,
-    val actionLabel: String,
-    val subtitle: String,
+    val defaultPlanet: PlanetGravity,
+    val defaultElevationDeg: Float,
+    val defaultSpeedMs: Float,
+    val brief: String,
 ) {
-    ARCH_STRIKE(
-        id = "arch_strike",
-        title = "Arch Strike",
-        actionLabel = "Fire Cannonball",
-        subtitle = "Launch 8 kg chrome sphere into 2-tier masonry arch",
+    AQUEDUCT_REACTOR(
+        id = "aqueduct_reactor",
+        title = "Aqueduct Core",
+        defaultPlanet = PlanetGravity.EARTH,
+        defaultElevationDeg = 5f,
+        defaultSpeedMs = 6.2f,
+        brief = "Protect the Sapphire Reactor Core atop a stone-and-steel aqueduct from an 8 kg rail-cannon strike.",
     ),
-    DOMINO_CASCADE(
-        id = "domino_cascade",
-        title = "Domino Chain",
-        actionLabel = "Trigger Cascade",
-        subtitle = "Momentum transfer across 7 ceramic domino slabs",
+    LUNAR_FORTRESS(
+        id = "lunar_fortress",
+        title = "Lunar Citadel",
+        defaultPlanet = PlanetGravity.MOON,
+        defaultElevationDeg = 8f,
+        defaultSpeedMs = 5.4f,
+        brief = "Low-gravity citadel test: keep the core elevated when shear forces scatter debris in 0.17 g.",
     ),
-    GRAVITY_BOUNCE(
-        id = "gravity_bounce",
-        title = "Bounce Drop",
-        actionLabel = "Drop Specimens",
-        subtitle = "Compare restitution & mass across 4 lab materials",
+    DOMINO_CHAIN(
+        id = "domino_chain",
+        title = "Momentum Chain",
+        defaultPlanet = PlanetGravity.EARTH,
+        defaultElevationDeg = 0f,
+        defaultSpeedMs = 4.6f,
+        brief = "Precision momentum cascade across 6 cobalt monoliths toward the end-stop reactor sensor.",
     ),
 }
 
@@ -46,6 +54,7 @@ enum class ColliderShape {
 data class SpecimenDef(
     val id: String,
     val displayName: String,
+    val shortName: String,
     val usdzAsset: String,
     val widthM: Float,
     val heightM: Float,
@@ -55,7 +64,34 @@ data class SpecimenDef(
     val staticFriction: Float,
     val dynamicFriction: Float,
     val shape: ColliderShape = ColliderShape.BOX,
-    val isDynamic: Boolean = true,
+)
+
+data class CannonConfig(
+    val elevationDeg: Float = 5f,
+    val yawDeg: Float = 0f,
+    val speedMs: Float = 6.2f,
+    val projectileMassKg: Float = 8.0f,
+) {
+    val momentumNs: Float get() = projectileMassKg * speedMs
+    val muzzleKineticJ: Float get() = 0.5f * projectileMassKg * speedMs * speedMs
+}
+
+data class BlueprintBlock(
+    val id: String,
+    val specimenId: String,
+    val x: Float,
+    val z: Float = -2.36f,
+    val tier: Int = 0, // 0 = bench top, 1 = stacked on tier 0, 2 = top payload
+    val yawDeg: Float = 0f,
+    val role: String = "structure", // "pier", "deck", "bumper", "ballast", "core", "domino"
+)
+
+data class StructuralBlueprint(
+    val generation: Int,
+    val name: String,
+    val sourceLabel: String,
+    val rationale: String,
+    val blocks: List<BlueprintBlock>,
 )
 
 data class LabBodySpec(
@@ -65,6 +101,7 @@ data class LabBodySpec(
     val y: Float,
     val z: Float,
     val yawDeg: Float = 0f,
+    val role: String = "structure",
     val isStructural: Boolean = true,
     val initialLinearVelocity: Triple<Float, Float, Float>? = null,
     val initialAngularVelocity: Triple<Float, Float, Float>? = null,
@@ -73,6 +110,7 @@ data class LabBodySpec(
 data class BodyRuntimePose(
     val id: String,
     val specimenId: String,
+    val role: String,
     val x: Float,
     val y: Float,
     val z: Float,
@@ -83,11 +121,29 @@ data class BodyRuntimePose(
     val initialZ: Float,
 )
 
+data class BlockDisplacement(
+    val id: String,
+    val specimenId: String,
+    val role: String,
+    val driftMeters: Float,
+    val dropMeters: Float,
+    val toppled: Boolean,
+)
+
+enum class MissionStatus(val badgeText: String) {
+    READY("READY · 100%"),
+    PASSED("CORE SAVED"),
+    FAILED("CORE LOST"),
+}
+
 data class PhysicsLabTelemetry(
-    val experiment: LabExperiment = LabExperiment.ARCH_STRIKE,
+    val challenge: EngineeringChallenge = EngineeringChallenge.AQUEDUCT_REACTOR,
     val planet: PlanetGravity = PlanetGravity.EARTH,
-    val activeDynamicCount: Int = 9,
-    val totalMassKg: Float = 26.9f,
+    val cannon: CannonConfig = CannonConfig(),
+    val generation: Int = 1,
+    val blueprintName: String = "Unbraced Aqueduct (Gen 1)",
+    val activeDynamicCount: Int = 4,
+    val totalMassKg: Float = 16.0f,
     val collisionCount: Int = 0,
     val peakImpulseNs: Float = 0.0f,
     val kineticEnergyJ: Float = 0.0f,
@@ -95,12 +151,16 @@ data class PhysicsLabTelemetry(
     val peakSpeedMs: Float = 0.0f,
     val structuralIntegrityPct: Int = 100,
     val displacedCount: Int = 0,
-    val structuralTotal: Int = 9,
+    val structuralTotal: Int = 4,
+    val reactorCoreIntact: Boolean = true,
+    val reactorDropMeters: Float = 0.0f,
+    val missionStatus: MissionStatus = MissionStatus.READY,
     val shotsFired: Int = 0,
+    val displacements: List<BlockDisplacement> = emptyList(),
 )
 
 enum class LabFindingSeverity {
-    INFO,
+    PASS,
     WARNING,
     CRITICAL,
 }
@@ -113,106 +173,116 @@ data class LabFinding(
     val metric: String,
 )
 
-data class LabAiReport(
+data class AiArchitectResponse(
     val sourceLabel: String,
     val headline: String,
-    val summary: String,
+    val diagnosis: String,
     val recommendation: String,
     val findings: List<LabFinding>,
+    val proposedBlueprint: StructuralBlueprint? = null,
 )
 
 object SpecimenCatalog {
     const val TABLE_ASSET = "asset://models/lab_table.usdz"
-    const val BEACON_ASSET = "asset://models/target_beacon.usdz"
+    const val RAIL_CANNON_ASSET = "asset://models/rail_cannon.usdz"
+    const val CANNON_PEDESTAL_ASSET = "asset://models/cannon_pedestal.usdz"
+    const val TRAJECTORY_DOT_ASSET = "asset://models/trajectory_dot.usdz"
 
     val items: List<SpecimenDef> = listOf(
         SpecimenDef(
             id = "steel_sphere",
-            displayName = "8 kg Steel Cannonball",
+            displayName = "8 kg Forged Chrome Cannonball",
+            shortName = "Cannonball",
             usdzAsset = "asset://models/steel_sphere.usdz",
             widthM = 0.20f,
             heightM = 0.20f,
             depthM = 0.20f,
             massKg = 8.0f,
-            restitution = 0.28f,
+            restitution = 0.30f,
             staticFriction = 0.32f,
             dynamicFriction = 0.24f,
             shape = ColliderShape.SPHERE,
         ),
         SpecimenDef(
-            id = "slate_pillar",
-            displayName = "Basalt Column",
-            usdzAsset = "asset://models/slate_pillar.usdz",
-            widthM = 0.14f,
-            heightM = 0.34f,
-            depthM = 0.16f,
-            massKg = 2.8f,
+            id = "stone_pier",
+            displayName = "Fluted Ashlar Stone Pier",
+            shortName = "Stone Pier",
+            usdzAsset = "asset://models/stone_pier.usdz",
+            widthM = 0.20f,
+            heightM = 0.32f,
+            depthM = 0.24f,
+            massKg = 5.2f,
             restitution = 0.02f,
-            staticFriction = 0.78f,
-            dynamicFriction = 0.65f,
+            staticFriction = 0.84f,
+            dynamicFriction = 0.72f,
         ),
         SpecimenDef(
-            id = "timber_beam",
-            displayName = "Walnut Lintel Beam",
-            usdzAsset = "asset://models/timber_beam.usdz",
-            widthM = 0.58f,
-            heightM = 0.08f,
-            depthM = 0.16f,
-            massKg = 2.4f,
+            id = "steel_girder",
+            displayName = "Riveted Steel I-Beam Girder",
+            shortName = "Steel I-Beam",
+            usdzAsset = "asset://models/steel_girder.usdz",
+            widthM = 0.66f,
+            heightM = 0.09f,
+            depthM = 0.22f,
+            massKg = 3.2f,
             restitution = 0.02f,
-            staticFriction = 0.78f,
-            dynamicFriction = 0.65f,
+            staticFriction = 0.82f,
+            dynamicFriction = 0.70f,
         ),
         SpecimenDef(
-            id = "oak_block",
-            displayName = "Oak Masonry Block",
-            usdzAsset = "asset://models/oak_block.usdz",
-            widthM = 0.28f,
+            id = "walnut_block",
+            displayName = "Walnut & Iron Ballast Block",
+            shortName = "Ballast",
+            usdzAsset = "asset://models/walnut_block.usdz",
+            widthM = 0.26f,
             heightM = 0.16f,
-            depthM = 0.16f,
-            massKg = 2.2f,
+            depthM = 0.24f,
+            massKg = 6.8f,
             restitution = 0.04f,
-            staticFriction = 0.75f,
-            dynamicFriction = 0.60f,
+            staticFriction = 0.88f,
+            dynamicFriction = 0.76f,
         ),
         SpecimenDef(
-            id = "domino_slab",
-            displayName = "Cobalt Domino Tile",
-            usdzAsset = "asset://models/domino_slab.usdz",
-            widthM = 0.055f,
+            id = "shock_bumper",
+            displayName = "Chevron Elastomer Shock Bumper",
+            shortName = "Shock Bumper",
+            usdzAsset = "asset://models/shock_bumper.usdz",
+            widthM = 0.18f,
+            heightM = 0.26f,
+            depthM = 0.24f,
+            massKg = 4.6f,
+            restitution = 0.82f,
+            staticFriction = 0.80f,
+            dynamicFriction = 0.68f,
+        ),
+        SpecimenDef(
+            id = "reactor_core",
+            displayName = "Sapphire Fusion Reactor Core",
+            shortName = "Reactor Core",
+            usdzAsset = "asset://models/reactor_core.usdz",
+            widthM = 0.20f,
+            heightM = 0.22f,
+            depthM = 0.20f,
+            massKg = 2.4f,
+            restitution = 0.08f,
+            staticFriction = 0.80f,
+            dynamicFriction = 0.68f,
+        ),
+        SpecimenDef(
+            id = "domino_monolith",
+            displayName = "Cobalt Ceramic Domino Monolith",
+            shortName = "Domino",
+            usdzAsset = "asset://models/domino_monolith.usdz",
+            widthM = 0.06f,
             heightM = 0.34f,
-            depthM = 0.17f,
-            massKg = 1.2f,
-            restitution = 0.22f,
-            staticFriction = 0.48f,
-            dynamicFriction = 0.38f,
-        ),
-        SpecimenDef(
-            id = "elastic_cube",
-            displayName = "Elastomer Bounce Cube",
-            usdzAsset = "asset://models/elastic_cube.usdz",
-            widthM = 0.18f,
-            heightM = 0.18f,
-            depthM = 0.18f,
-            massKg = 1.5f,
-            restitution = 0.88f,
-            staticFriction = 0.50f,
-            dynamicFriction = 0.42f,
-        ),
-        SpecimenDef(
-            id = "copper_core",
-            displayName = "6.5 kg Copper Keystone",
-            usdzAsset = "asset://models/copper_core.usdz",
-            widthM = 0.18f,
-            heightM = 0.18f,
-            depthM = 0.18f,
-            massKg = 6.5f,
-            restitution = 0.18f,
-            staticFriction = 0.64f,
-            dynamicFriction = 0.52f,
+            depthM = 0.20f,
+            massKg = 1.4f,
+            restitution = 0.20f,
+            staticFriction = 0.56f,
+            dynamicFriction = 0.44f,
         ),
     )
 
     private val byId = items.associateBy { it.id }
-    fun get(id: String): SpecimenDef = byId[id] ?: items.first()
+    fun get(id: String): SpecimenDef = byId[id] ?: items[1]
 }

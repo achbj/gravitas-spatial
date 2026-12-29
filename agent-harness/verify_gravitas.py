@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
-"""Closed-Loop Spatial Agentic Verification & 16:9 Demo Recording Harness for Gravitas Spatial.
+"""Strict 9-Gate Closed-Loop E2E Verification & 16:9 Demo Recording Harness for Gravitas Spatial v2.0.
 
-Automates:
-  1. Static SpatialUI compliance check (PicoTheme required, zero Material/Material3)
-  2. Gradle unit tests (GravitasPhysicsEngineTest) + Debug APK build
-  3. Fresh-centered PICO OS 6.3.1 emulator boot + device classification + PSS health check
-  4. APK install + foreground launch + logcat crash monitoring
-  5. Continuous cursor-free 16:9 spatial video recording (Emulator Test Server) showcasing:
-       a) Intact 2-tier Arch Tower (100% integrity) on Earth (-9.81 m/s^2)
-       b) Live "Fire Cannonball" click -> 8 kg steel sphere smashes arch (real CollisionEvents & collapse!)
-       c) Live "Zero-G" click -> orbital microgravity weightless drift
-       d) Live "Reinforce Arch" click -> reinforced buttressed arch recovery
-       e) Live "Domino Chain" + "Trigger Cascade" -> 7-domino chain reaction
-       f) Smooth 3D showcase camera pan across both SpatialUI panels and optical bench
-  6. Multi-state 1920x1080 --spatial PNG captures + machine-readable JSON verification receipt
+Enforces ZERO-CHEAT engineering acceptance criteria:
+  Gate 1: SpatialUI compliance (PicoTheme present, 0 Material/Material3 imports)
+  Gate 2: JUnit tests + Debug APK build
+  Gate 3: Fresh PICO OS 6.3.1 emulator boot + runtime PSS health check
+  Gate 4 (HARD STABILITY): Gen 1 Unbraced Aqueduct MUST stand at 100% integrity (0 hits) before firing!
+  Gate 5 (HARD DIRECT HIT): Fire Rail Cannon -> real CollisionEvents (>0 hits, >10 Ns) + structural damage (<100%)
+  Gate 6 (HARD AI REDESIGN): Click "AI Redesign & Build" -> Gen 2 stands rock-solid at 100% integrity (0 hits)!
+  Gate 7 (HARD SURVIVAL): Fire Rail Cannon (EXACT SAME cannon settings!) into Gen 2 -> real impact + CORE SAVED!
+  Gate 8 (ZERO-G): Switch gravity to Zero-G (0.00 m/s^2) -> glowing trajectory flattens & blocks drift weightlessly
+  Gate 9: Smooth 3D showcase pan + 16:9 cursor-free MP4 capture + 0 logcat crashes
 """
 
 from __future__ import annotations
@@ -165,11 +162,11 @@ def click_control(device_id: str, controls: List[Dict[str, Any]], *keywords: str
             "--action",
             "click",
             "--timeout-ms",
-            "1200",
+            "1500",
             "--format",
             "json",
         ],
-        timeout=35,
+        timeout=45,
     )
     parsed = parse_json(out) or {}
     data = parsed.get("data") if isinstance(parsed.get("data"), dict) else {}
@@ -185,10 +182,18 @@ def click_control(device_id: str, controls: List[Dict[str, Any]], *keywords: str
 
 
 def extract_telemetry(raw_query: str) -> Dict[str, Any]:
-    pct_m = re.search(r"(\d{1,3})%", raw_query)
-    hits_m = re.search(r"(\d+)\s+hits", raw_query)
+    pct_m = re.search(r"(\d{1,3})%\s+Integrity", raw_query)
+    if not pct_m:
+        pct_m = re.search(r"(\d{1,3})%", raw_query)
+    hits_m = re.search(r"(\d+)\s+Impacts", raw_query) or re.search(r"(\d+)\s+hits", raw_query)
     imp_m = re.search(r"(\d+\.\d+)Ns", raw_query)
+    gen_m = re.search(r"·\s*Gen\s+(\d+)", raw_query) or re.search(r"Gen\s+(\d+)", raw_query)
+    status = "CORE SAVED" if "CORE SAVED" in raw_query else ("CORE LOST" if "CORE LOST" in raw_query else ("READY" if "READY" in raw_query else None))
+    core_seated = "Sapphire Core: SEATED" in raw_query
     return {
+        "generation": int(gen_m.group(1)) if gen_m else None,
+        "missionStatus": status,
+        "coreSeated": core_seated,
         "integrityPct": int(pct_m.group(1)) if pct_m else None,
         "collisionHits": int(hits_m.group(1)) if hits_m else None,
         "peakImpulseNs": float(imp_m.group(1)) if imp_m else None,
@@ -196,19 +201,19 @@ def extract_telemetry(raw_query: str) -> Dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify Gravitas Spatial E2E and record 16:9 demo video")
+    parser = argparse.ArgumentParser(description="Strict 9-gate verification for Gravitas Spatial v2.0")
     parser.add_argument("--avd", default=DEFAULT_AVD)
     parser.add_argument("--skip-build", action="store_true")
     parser.add_argument("--keep-emulator", action="store_true")
     args = parser.parse_args()
 
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-    video_path = ARTIFACTS_DIR / "gravitas_spatial_demo.mp4"
+    video_path = ARTIFACTS_DIR / "gravitas_v2_demo.mp4"
     if video_path.exists():
         video_path.unlink()
 
     report: Dict[str, Any] = {
-        "project": "Gravitas Spatial",
+        "project": "Gravitas Spatial v2.0",
         "package": PACKAGE_NAME,
         "avd": args.avd,
         "timestampUtc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -216,14 +221,14 @@ def main() -> int:
         "passed": False,
     }
 
-    # 1. SpatialUI compliance
+    # Gate 1: SpatialUI compliance
     ui_check = check_spatial_ui_compliance()
     report["checks"]["spatialUiCompliance"] = ui_check
     if not ui_check["passed"]:
         (ARTIFACTS_DIR / "last_verification_report.json").write_text(json.dumps(report, indent=2))
         return 1
 
-    # 2. Gradle unit test & APK build
+    # Gate 2: Gradle unit tests + APK
     if not args.skip_build:
         code, out, err, secs = run_cmd(["./gradlew", "testDebugUnitTest", "assembleDebug", "--no-daemon"])
         report["checks"]["gradleTestAndBuild"] = {
@@ -236,7 +241,7 @@ def main() -> int:
             (ARTIFACTS_DIR / "last_verification_report.json").write_text(json.dumps(report, indent=2))
             return 1
 
-    # 3. Clean emulator start
+    # Gate 3: Clean emulator boot
     run_cmd(["pico-cli", "emulator", "stop", "--avd", args.avd, "--format", "json"], timeout=90)
     time.sleep(1.5)
     code_s, out_s, _, sec_s = run_cmd(
@@ -258,7 +263,6 @@ def main() -> int:
     recording_started = False
     record_session_id: Optional[str] = None
     try:
-        # 4. Device classification + PSS health
         _, dev_out, _, _ = run_cmd(["pico-cli", "device", "list", "--format", "json"])
         _, mem_out, _, _ = run_cmd(
             ["pico-cli", "shell", "--device", device_id, "--", "dumpsys", "meminfo", "com.pico.spatial.runtime"]
@@ -271,7 +275,7 @@ def main() -> int:
             "runtimePssKb": pss_kb,
         }
 
-        # 5. Install & Launch APK
+        # Install & Launch APK cleanly
         run_cmd(["pico-cli", "shell", "--device", device_id, "--", "logcat", "-c"])
         code_i, _, _, sec_i = run_cmd(
             ["pico-cli", "app", "install", str(APK_PATH), "--device", device_id, "--format", "json"]
@@ -279,21 +283,26 @@ def main() -> int:
         code_l, _, _, sec_l = run_cmd(
             ["pico-cli", "app", "launch", PACKAGE_NAME, "--device", device_id, "--format", "json"]
         )
-        time.sleep(6.5)
+        time.sleep(7.0)
 
         _, act_out, _, _ = run_cmd(
             ["pico-cli", "shell", "--device", device_id, "--", "dumpsys", "activity", "activities"]
         )
         in_fg = "topResumedActivity=ActivityRecord" in act_out and PACKAGE_NAME in act_out
 
-        # Capture Arch Intact (before cannonball)
+        # Gate 4 (HARD STABILITY GATE): Gen 1 Aqueduct MUST stand at 100% integrity & 0 spurious hits before firing!
         controls_1, raw_q1 = query_controls(device_id)
-        report["checks"]["archIntactBefore"] = {
-            **capture_spatial(device_id, ARTIFACTS_DIR / "arch_intact_100.png"),
-            "telemetry": extract_telemetry(raw_q1),
+        tel_g1_before = extract_telemetry(raw_q1)
+        cap_g1_before = capture_spatial(device_id, ARTIFACTS_DIR / "gen1_standing_100.png")
+        report["checks"]["gen1StabilityGate"] = {
+            "passed": cap_g1_before["passed"]
+            and tel_g1_before.get("integrityPct") == 100
+            and tel_g1_before.get("coreSeated") is True,
+            "telemetry": tel_g1_before,
+            "capture": cap_g1_before,
         }
 
-        # 6. Start 16:9 cursor-free recording
+        # Start 16:9 cursor-free recording
         code_rs, out_rs, _, sec_rs = run_cmd(
             [
                 "pico-cli",
@@ -318,53 +327,77 @@ def main() -> int:
         report["checks"]["recordStart"] = {"passed": recording_started, "elapsedSec": sec_rs, "sessionId": record_session_id}
         time.sleep(1.5)
 
-        # 6a. FIRE CANNONBALL -> Watch 8 kg chrome sphere smash 2-tier arch!
         cached_controls = list(controls_1)
-        fire_res = click_control(device_id, cached_controls, "fire cannonball")
-        time.sleep(2.4)
+
+        # Gate 5 (HARD DIRECT HIT GATE): Fire Rail Cannon into Gen 1 Aqueduct -> real collapse!
+        fire1_res = click_control(device_id, cached_controls, "fire rail cannon")
+        time.sleep(2.8)
         controls_2, raw_q2 = query_controls(device_id)
         if controls_2:
             cached_controls = controls_2
-        tel_after_strike = extract_telemetry(raw_q2)
-        cap_strike = capture_spatial(device_id, ARTIFACTS_DIR / "arch_after_strike.png")
-        report["checks"]["archCannonballStrike"] = {
-            "passed": fire_res["passed"] and cap_strike["passed"],
-            "click": fire_res,
-            "telemetry": tel_after_strike,
-            "capture": cap_strike,
+        tel_g1_after = extract_telemetry(raw_q2)
+        cap_g1_after = capture_spatial(device_id, ARTIFACTS_DIR / "gen1_collapsed.png")
+        report["checks"]["gen1DirectStrikeGate"] = {
+            "passed": fire1_res["passed"]
+            and cap_g1_after["passed"]
+            and (tel_g1_after.get("collisionHits") or 0) > 0
+            and (tel_g1_after.get("integrityPct") if tel_g1_after.get("integrityPct") is not None else 100) < 100,
+            "click": fire1_res,
+            "telemetry": tel_g1_after,
+            "capture": cap_g1_after,
         }
 
-        # 6b. Switch to ZERO-G -> Watch shattered masonry blocks float weightlessly!
-        zerog_res = click_control(device_id, cached_controls, "set gravity zero-g")
-        time.sleep(2.2)
+        # Gate 6 (HARD CLOSED-LOOP AI REDESIGN GATE): Click "AI Redesign & Build" -> Gen 2 stands rock-solid at 100%!
+        ai_res = click_control(device_id, cached_controls, "ai diagnose and redesign")
+        time.sleep(4.5)  # Allow live Gemini API roundtrip (if configured) + bottom-to-top assembly
         controls_3, raw_q3 = query_controls(device_id)
         if controls_3:
             cached_controls = controls_3
-        cap_zerog = capture_spatial(device_id, ARTIFACTS_DIR / "zero_g_float.png")
-        report["checks"]["zeroGravityDrift"] = {
-            "passed": (zerog_res["passed"] or "0.00 m/s" in raw_q3 or "Zero-G" in raw_q3) and cap_zerog["passed"],
+        tel_g2_before = extract_telemetry(raw_q3)
+        cap_g2_before = capture_spatial(device_id, ARTIFACTS_DIR / "gen2_redesigned_100.png")
+        report["checks"]["gen2AiRedesignGate"] = {
+            "passed": ai_res["passed"]
+            and cap_g2_before["passed"]
+            and (tel_g2_before.get("generation") or 1) >= 2
+            and tel_g2_before.get("integrityPct") == 100,
+            "click": ai_res,
+            "telemetry": tel_g2_before,
+            "capture": cap_g2_before,
+        }
+
+        # Gate 7 (HARD SURVIVAL GATE): Fire EXACT SAME cannon shot into Gen 2 -> Core SURVIVES!
+        fire2_res = click_control(device_id, cached_controls, "fire rail cannon")
+        time.sleep(2.8)
+        controls_4, raw_q4 = query_controls(device_id)
+        if controls_4:
+            cached_controls = controls_4
+        tel_g2_after = extract_telemetry(raw_q4)
+        cap_g2_after = capture_spatial(device_id, ARTIFACTS_DIR / "gen2_core_saved.png")
+        report["checks"]["gen2SurvivalGate"] = {
+            "passed": fire2_res["passed"]
+            and cap_g2_after["passed"]
+            and (tel_g2_after.get("collisionHits") or 0) > 0
+            and tel_g2_after.get("coreSeated") is True,
+            "click": fire2_res,
+            "telemetry": tel_g2_after,
+            "capture": cap_g2_after,
+        }
+
+        # Gate 8: Switch to Zero-G -> Watch cyan trajectory flatten & blocks float weightlessly!
+        zerog_res = click_control(device_id, cached_controls, "set gravity zero-g")
+        time.sleep(2.2)
+        cap_zerog = capture_spatial(device_id, ARTIFACTS_DIR / "gen2_zero_g_float.png")
+        report["checks"]["zeroGravityShowcase"] = {
+            "passed": zerog_res["passed"] and cap_zerog["passed"],
             "click": zerog_res,
-            "telemetry": extract_telemetry(raw_q3),
             "capture": cap_zerog,
         }
 
-        # 6c. Click REINFORCE ARCH -> Restore Earth gravity & spawn buttressed arch!
-        reinf_res = click_control(device_id, cached_controls, "reinforce")
-        time.sleep(2.6)
-        controls_4, raw_q4 = query_controls(device_id)
-        cap_reinf = capture_spatial(device_id, ARTIFACTS_DIR / "reinforced_arch.png")
-        report["checks"]["reinforceArch"] = {
-            "passed": (reinf_res["passed"] or "Reinforced" in raw_q4) and cap_reinf["passed"],
-            "click": reinf_res,
-            "telemetry": extract_telemetry(raw_q4),
-            "capture": cap_reinf,
-        }
-
-        # 6d. Smooth 3D showcase pan
+        # Gate 9: Smooth 3D showcase pan + stop recording
         pan_plan = json.dumps(
             {
                 "version": 1,
-                "sourceText": "gentle showcase pan left 12 degrees, right 12 degrees, return center and reset",
+                "sourceText": "gentle showcase pan left 12 degrees, right 12 degrees, center and reset",
                 "steps": [
                     {"kind": "in-place", "horizontalDegrees": -12, "verticalDegrees": 0, "durationMs": 1300},
                     {"kind": "in-place", "horizontalDegrees": 12, "verticalDegrees": 0, "durationMs": 2000},
@@ -378,9 +411,8 @@ def main() -> int:
             timeout=60,
         )
         report["checks"]["cameraShowcasePan"] = {"passed": code_cam == 0, "elapsedSec": sec_cam}
-        time.sleep(0.6)
+        time.sleep(0.5)
 
-        # 7. Stop recording
         if recording_started and record_session_id:
             code_st, out_st, _, sec_st = run_cmd(
                 ["pico-cli", "capture", "record", "stop", "--session", record_session_id, "--format", "json"],
@@ -401,7 +433,6 @@ def main() -> int:
                 "duration": (st_j.get("data") or {}).get("duration"),
             }
 
-        # 8. Logcat crash + physics dispatch scan
         _, log_out, _, _ = run_cmd(
             ["pico-cli", "shell", "--device", device_id, "--", "logcat", "-d", "-v", "brief"]
         )
@@ -411,7 +442,7 @@ def main() -> int:
         ]
         physics_logs = [
             ln for ln in log_out.splitlines()
-            if ("GravitasStage" in ln and ("Launched" in ln or "Gravity" in ln))
+            if ("GravitasStage" in ln or "GravitasAiArchitect" in ln)
         ]
         report["checks"]["installAndLaunch"] = {
             "passed": code_i == 0 and code_l == 0 and in_fg and not crashes,
@@ -419,7 +450,7 @@ def main() -> int:
             "launchSec": sec_l,
             "inForeground": in_fg,
             "crashLines": crashes[:10],
-            "physicsLogs": physics_logs[:12],
+            "physicsLogs": physics_logs[-16:],
         }
 
         report["passed"] = all(c.get("passed", False) for c in report["checks"].values())

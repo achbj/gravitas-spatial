@@ -1,42 +1,59 @@
-# Gravitas Spatial
+# Gravitas Spatial v2.0
 
-**Multi-Gravity 3D Mixed-Reality Rigid-Body Physics Lab & AI Structural Engineer for PICO OS 6**
+**Closed-Loop Frontier AI Structural Architect ↔ Real Rigid-Body Physics & Demolition Lab for PICO OS 6**
 
-Built natively on **PICO Spatial SDK 6.3.4 (Android / Kotlin)** with **live planetary gravity switching (`Earth -9.81` · `Mars -3.72` · `Moon -1.62` · `Zero-G 0.00 m/s²`)**, **real `CollisionEvents.Enter` impact & impulse (`N·s`) sensing**, **high-velocity projectile launching (`PhysicsVelocityComponent`)**, **9 procedural multi-material OpenUSD `.usdz` lab assets**, **100% SpatialUI (`PicoTheme`) twin glass panels**, a **custom 2-layer 3D spatial launcher icon**, a **Frontier AI Physics Analyst (Gemini / Claude + classical-mechanics solver)**, and an automated **Closed-Loop `pico-cli` Verification & 16:9 Demo Recording Harness**.
+Built natively on **PICO Spatial SDK 6.3.4 (Android / Kotlin, `StageStyle.Mixed`)** with **11 textured PBR OpenUSD `.usdz` assets**, an **articulated brass & gunmetal electromagnetic rail-cannon**, a **live gravity-curved 3D parabolic trajectory preview**, **`StructureCompiler` zero-gap equilibrium grounding (`SolverIterations(12, 4)`)**, **real `CollisionEvents.Enter` impact & impulse (`N·s`) telemetry**, **Earth / Mars / Moon / Zero-G gravity switching**, **100% SpatialUI (`PicoTheme`) twin glass panels**, a **custom 2-layer 3D spatial launcher icon**, and a **Closed-Loop Gemini 2.5 Flash / Claude Sonnet Blueprint Synthesizer**.
 
-> Submitted for **PICO Space Program: Build with AI** — Track A (Android / Native Spatial SDK) · University Cup (Universität Hildesheim) · Best Use of Agentic Workflow · Best Use of Frontier Models.
-
-### Live 1080p Demo Video & Verified Emulator Captures (`PICO OS 6.3.1`)
-- **Watch the 1080p 16:9 Physics Demo Reel (cursor-free capture directly on PICO Emulator 6.3.1):** [`docs/demo/gravitas_spatial_demo_1080p.mp4`](docs/demo/gravitas_spatial_demo_1080p.mp4)
-- **Full 11-Gate Machine-Readable Verification Receipt:** [`docs/verification_receipt_v1.json`](docs/verification_receipt_v1.json) (`11/11` checks passed, `551.9 MB` PSS, `0` crashes, `20 → 50` live `CollisionEvents`, `11.4 → 46.2 N·s` impulse)
-
-| 1. 8 kg Chrome Cannonball Mid-Flight (`6.0 m/s`) | 2. Zero-G Orbital Float (`0.00 m/s²` · Contact Shadows) |
-| :---: | :---: |
-| ![Cannonball Mid-Flight](docs/screenshots/cannonball_midflight.png) | ![Zero-G Weightless Float](docs/screenshots/zero_g_float.png) |
-
-| 3. Reinforced 2-Tier Basalt & Walnut Arch | 4. Earth Gravity Impact & Telemetry (`46.2 N·s`) |
-| :---: | :---: |
-| ![Reinforced Arch Standing](docs/screenshots/reinforced_arch_standing.png) | ![After Cannonball Strike](docs/screenshots/arch_after_strike.png) |
+> Built for **PICO Space Program: Build with AI** — Track A (Android / Native Spatial SDK) · University Cup (Universität Hildesheim) · Best Use of Agentic Workflow · Best Use of Frontier Models.
 
 ---
 
-## Core Capabilities
+### Live 1080p 16:9 Showcase Video & Verified Closed-Loop Physics Proof (`PICO OS 6.3.1`)
+- **Watch the 26-second 1080p Spatial Demo Reel (cursor-free capture directly on PICO Emulator 6.3.1):** [`docs/demo/gravitas_spatial_demo_1080p.mp4`](docs/demo/gravitas_spatial_demo_1080p.mp4)
+- **Automated Verification Receipt:** [`docs/verification_receipt_v2.json`](docs/verification_receipt_v2.json) (`544.8 MB` PSS, `0` crashes, `100%` resting stability before firing → `CORE LOST` on Gen 1 → `100%` resting Gen 2 AI Redesign → `CORE SAVED` under identical cannon shot → Zero-G straight-line trajectory float)
 
-1. **Real-Time Planetary Gravity Field (`PhysicsWorldComponent.gravity`)**
-   - Switch between **Earth (`-9.81 m/s²`)**, **Mars (`-3.72 m/s²`)**, **Moon (`-1.62 m/s²`)**, and **Zero-G (`0.00 m/s²`)** live on an isolated `physics_world_root` subtree (`StageStyle.Mixed`).
-   - Activating **Zero-G** injects a brief micro-buoyancy pulse (`PhysicsForceComponent`) so masonry columns, beams, and elastomer blocks lift smoothly off the cyan-calibrated optical bench and tumble weightlessly above their real `GroundShadowComponent` contact shadows.
-2. **3 Interactive Rigid-Body Experiments & Projectile Launcher**
-   - **Arch Strike:** Sequential bottom-to-top assembled 2-tier basalt & walnut masonry arch + copper keystone; **Fire Cannonball** spawns a fresh `8.0 kg` chrome sphere with `PhysicsVelocityComponent(6.0, 0.35, 0)` straight into the structure.
-   - **Domino Chain:** 7 spaced cobalt & ivory domino tiles (`1.2 kg` each) triggered by an initiator sphere for live momentum transfer.
-   - **Bounce Drop:** Simultaneous drop comparison across 4 distinct materials (`steel_sphere`, `elastic_cube` restitution `0.88`, `oak_block`, `copper_core`).
-   - Direct pinch-and-drag 3D interaction (`detectSpatialTapGesture` + `detectSpatialDragGesture` in separate `pointerInput` blocks) plus on-demand **+ 8kg Steel Ball** & **+ Bounce Cube** spawners.
-3. **Native `CollisionEvents.Enter` Telemetry & Frontier AI Lab Engineer**
-   - Subscribes directly to PICO's native `CollisionEvents.Enter` event stream to measure live **Impact Count**, **Peak Impulse (`N·s`)**, **Kinetic Energy (`½ m v²` in J)**, **Gravitational Potential Energy (`m g h` in J)**, and **Structural Integrity (`%`)**.
-   - **AI Lab Report** sends live structured mechanics telemetry to **Gemini 2.5 Flash / Claude Sonnet** (with zero-crash deterministic mechanics equations fallback) and offers 1-tap **Reinforce Arch** adding oak buttresses & copper ballast.
-4. **9 Procedural OpenUSD `.usdz` Assets (~97 KB) & Custom 2-Layer 3D Icon**
-   - Generated via [`tools/generate_assets.py`](tools/generate_assets.py) (`pico-openusd-mesh` OpenUSD 26.8) and [`tools/generate_icon_layers.py`](tools/generate_icon_layers.py) (`pico-cli project icon create`, `check_icon_quality.py` `PASS` on inputs & outputs).
-5. **Closed-Loop 11-Gate `pico-cli` Verification & 16:9 Recording Harness**
-   - [`agent-harness/verify_gravitas.py`](agent-harness/verify_gravitas.py) verifies SpatialUI compliance (`PicoTheme`, zero Material3), JUnit physics tests, Gradle build, emulator boot + PSS health, live semantic button clicking (**Fire Cannonball**, **Set Gravity Zero-G**, **Reinforce Arch**), 3D showcase camera pan, `1920×1080` captures, `logcat` crash/dispatch scans, and 16:9 cursor-free MP4 export.
+| 1. Gen 1 Unbraced Aqueduct (`READY · 100%` · `0` Impacts) | 2. Direct Rail-Cannon Strike (`5° · 6.2 m/s · 28.7 N·s`) |
+| :---: | :---: |
+| ![Gen 1 Standing 100%](docs/screenshots/gen1_standing_100.png) | ![Gen 1 Mid-Collapse](docs/screenshots/gen1_mid_collapse.png) |
+
+| 3. Gen 1 Failure (`CORE LOST` · `50%` · `22` Contacts) | 4. AI Redesign Gen 2 (`READY · 100%` · Forward Shock Shield) |
+| :---: | :---: |
+| ![Gen 1 Collapsed](docs/screenshots/gen1_collapsed.png) | ![Gen 2 Redesigned 100%](docs/screenshots/gen2_redesigned_100.png) |
+
+| 5. Exact-Same Shot vs Gen 2 (`CORE SAVED` · `31.6 N·s` Rebound!) | 6. Zero-G (`0.00 m/s²` · Straightened Arc & Weightless Citadel) |
+| :---: | :---: |
+| ![Gen 2 Core Saved](docs/screenshots/gen2_core_saved.png) | ![Zero-G Weightless Float](docs/screenshots/gen2_zero_g_float.png) |
+
+---
+
+## How the Closed-Loop AI ↔ Physics Engineering Loop Works
+
+1. **100% Rock-Solid Baseline (`StructureCompiler` + `SolverIterations(12, 4)`):**
+   - Every blueprint is compiled by [`StructureCompiler.kt`](app/src/main/java/com/achbj/gravitas/engine/StructureCompiler.kt) to snap exact `1.00×` collider heights with `0.000 m` vertical air gaps and zero horizontal interpenetration, verified at **`100%` integrity and `0` spurious collisions** before firing.
+2. **Articulated 3D Electromagnetic Rail-Cannon & Live Gravity-Curved Trajectory:**
+   - Adjust **Elevation (`0°–30°`)**, **Launch Velocity (`3.5–9.5 m/s`)**, and **Planetary Gravity (`Earth -9.81` · `Mars -3.72` · `Moon -1.62` · `Zero-G 0.00 m/s²`)**.
+   - The brass-and-gunmetal rail-cannon barrel visually pitches in real time and **8 glowing cyan 3D trajectory dots** plot the exact kinematic parabola $p(t) = p_0 + v_0 t + \frac{1}{2}\vec{g}t^2$ across the optical testbed — visibly flattening into a straight laser line when you switch to **Zero-G**!
+3. **Real Demolition & Native `CollisionEvents.Enter` Telemetry:**
+   - Tapping **Fire Cannon** launches an `8.0 kg` forged-chrome sphere via `PhysicsVelocityComponent`, smashing directly into the Gen 1 ashlar stone pier, catapulting the riveted steel I-beam, and dropping the glowing **Sapphire Reactor Core** (`CORE LOST`, `22` contacts, `28.7 N·s`).
+4. **Closed-Loop Frontier AI Diagnosis & Blueprint Synthesis (`FrontierGravitasArchitect.kt`):**
+   - Tapping **AI Redesign & Build** sends the **exact per-block before/after 3D displacement vectors**, core drop height, peak `CollisionEvents` impulse (`N·s`), cannon momentum (`p = m·v`), and gravity `g` to **Gemini 2.5 Flash** (`responseMimeType: "application/json"`, with Claude Sonnet & deterministic mechanics fallback).
+   - The AI synthesizes a **Gen 2 JSON 3D structural blueprint** (deploying a sacrificial chevron-elastomer **Shock Bumper** atop a heavy **Walnut & Iron Ballast** wall ahead of a setback double-pier aqueduct), which `StructureCompiler` grounds at `100%` equilibrium.
+   - Firing the **exact same `5° / 6.2 m/s` rail-cannon shot** into Gen 2 bounces the `8 kg` cannonball backward (`31.6 N·s` peak impulse) while keeping the **Sapphire Reactor Core 100% seated (`CORE SAVED`)**!
+
+---
+
+## Textured PBR OpenUSD `.usdz` Asset Pipeline (`tools/generate_assets.py`)
+Generates **11 beveled, UV-mapped, multi-material OpenUSD `.usdz` assets (`5,416` triangles total)** with embedded procedural PNG albedo textures (`UsdPreviewSurface` + `UsdUVTexture`) and emissive accents using OpenUSD `26.8`:
+- `lab_table.usdz` (laser-etched cyan optical grid deck, brushed titanium perimeter rails & legs)
+- `rail_cannon.usdz` & `cannon_pedestal.usdz` (articulated brass rails, 4 glowing cyan inductive coils, trunnion yoke)
+- `trajectory_dot.usdz` (glowing holographic cyan arc preview orbs)
+- `steel_sphere.usdz` (`8.0 kg` forged chrome sphere with glowing plasma hazard band)
+- `stone_pier.usdz` (fluted ashlar basalt stonework piers with brass base/cap trim)
+- `steel_girder.usdz` (true I-beam riveted gunmetal bridge girder with vertical stiffeners)
+- `walnut_block.usdz` (`6.8 kg` woodgrain timber ballast with forged-iron straps)
+- `shock_bumper.usdz` (industrial coral/obsidian chevron elastomer absorber, restitution `0.82`)
+- `reactor_core.usdz` (copper containment cage housing an emissive sapphire energy sphere)
+- `domino_monolith.usdz` (beveled cobalt ceramic monolith with brass divider & ivory pips)
 
 ---
 
@@ -45,24 +62,25 @@ Built natively on **PICO Spatial SDK 6.3.4 (Android / Kotlin)** with **live plan
 ```text
 gravitas-spatial/
 ├── app/src/main/
-│   ├── assets/models/              # 9 multi-material OpenUSD .usdz physics assets (~97 KB total)
+│   ├── assets/models/              # 11 textured PBR OpenUSD .usdz assets (5,416 tris)
 │   ├── res/                        # Custom 2-layer 3D spatial launcher icon + SDF resources
 │   └── java/com/achbj/gravitas/
 │       ├── Main.kt                 # DefaultStage + PicoTheme entry
-│       ├── content/HomeStage.kt    # SpatialView ECS, PhysicsWorld, CollisionEvents, Zero-G, gestures
-│       ├── ui/GravitasPanels.kt    # 100% SpatialUI Lab Controls & AI Physics Telemetry glass panels
-│       ├── model/GravitasModels.kt # Gravity fields, experiments, specimen physics defs, telemetry
-│       ├── engine/GravitasPhysicsEngine.kt # Layouts, launcher specs, energy & integrity math
-│       └── ai/FrontierGravitasAnalyst.kt   # Live Gemini / Claude JSON mechanics analyst
-├── app/src/test/                   # 4 JUnit physics, energy, integrity & launcher suites
+│       ├── content/HomeStage.kt    # SpatialView ECS, PhysicsWorld (SolverIterations 12/4), articulated cannon, CollisionEvents
+│       ├── ui/GravitasPanels.kt    # 100% SpatialUI Controls & AI Structural Architect glass panels
+│       ├── model/GravitasModels.kt # Gravity fields, CannonConfig, StructuralBlueprint, MissionStatus, SpecimenCatalog
+│       ├── engine/StructureCompiler.kt     # Zero-gap vertical snapping & de-penetration blueprint compiler
+│       ├── engine/GravitasPhysicsEngine.kt # Parabolic kinematics, trajectory dots, energy & core survival scoring
+│       └── ai/FrontierGravitasArchitect.kt # Closed-loop Gemini 2.5 Flash / Claude JSON blueprint generator
+├── app/src/test/                   # JUnit suites (zero-gap snapping, gravity arc curvature, core scoring)
 ├── tools/
-│   ├── generate_assets.py          # Procedural OpenUSD MeshSpec -> USDZ pipeline
-│   └── generate_icon_layers.py     # 1024x1024 2-layer 3D spatial icon generator
+│   ├── generate_assets.py          # Procedural textured PBR OpenUSD 26.8 -> USDZ pipeline
+│   └── generate_icon_layers.py     # 1024x1024 2-layer 3D spatial launcher icon generator
 ├── docs/
 │   ├── demo/gravitas_spatial_demo_1080p.mp4 # Verified 1080p 16:9 spatial physics demo reel
-│   ├── screenshots/                # Verified emulator captures (cannonball, Zero-G, reinforced arch)
-│   └── verification_receipt_v1.json# Machine-readable 11-gate E2E verification receipt
-└── agent-harness/verify_gravitas.py# Closed-loop pico-cli verification & 16:9 recording harness
+│   ├── screenshots/                # Verified v2.0 PBR renders (Gen 1 -> Collapse -> Gen 2 -> Saved -> Zero-G)
+│   └── verification_receipt_v2.json# Machine-readable strict E2E verification receipt
+└── agent-harness/verify_gravitas.py# Strict 9-gate closed-loop verification & 16:9 recording harness
 ```
 
 ---
@@ -73,18 +91,18 @@ gravitas-spatial/
 # 1. Run unit tests & build APK
 ./gradlew testDebugUnitTest assembleDebug --no-daemon
 
-# 2. Run the full 11-gate E2E verification + 16:9 demo video capture
+# 2. Run the strict 9-gate closed-loop verification & 16:9 demo video capture
 python3 agent-harness/verify_gravitas.py
 ```
 
-### Optional: Enable Live Frontier AI Lab Reports
-Add either key to your untracked `local.properties` (never commit keys):
+### Enable Live Gemini 2.5 Flash Closed-Loop Blueprint Generation
+Add your free Gemini API key to untracked `local.properties` (never commit keys):
 ```properties
 GEMINI_API_KEY=your_key_here
 # or
 ANTHROPIC_API_KEY=your_key_here
 ```
-Without an API key, `Gravitas Spatial` runs its deterministic classical-mechanics solver offline with zero latency.
+When configured, tapping **AI Redesign & Build** displays **`Gemini 2.5 Flash (Live)`** in the SpatialUI header and synthesizes live JSON structural blueprints directly from real post-impact ECS telemetry.
 
 ## License
 Apache-2.0

@@ -22,10 +22,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.achbj.gravitas.model.LabAiReport
-import com.achbj.gravitas.model.LabExperiment
+import com.achbj.gravitas.model.AiArchitectResponse
+import com.achbj.gravitas.model.EngineeringChallenge
 import com.achbj.gravitas.model.LabFinding
 import com.achbj.gravitas.model.LabFindingSeverity
+import com.achbj.gravitas.model.MissionStatus
 import com.achbj.gravitas.model.PhysicsLabTelemetry
 import com.achbj.gravitas.model.PlanetGravity
 import com.pico.spatial.ui.design.Button
@@ -35,6 +36,7 @@ import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.foundation.hover.spatialHoverEffect
 import com.pico.spatial.ui.foundation.material.backgroundMaterial
 import com.pico.spatial.ui.platform.Material
+import kotlin.math.roundToInt
 
 private val PanelShape = RoundedCornerShape(28.dp)
 private val CardShape = RoundedCornerShape(16.dp)
@@ -43,13 +45,13 @@ private val ChipShape = RoundedCornerShape(12.dp)
 @Composable
 fun LabControlsPanel(
     telemetry: PhysicsLabTelemetry,
-    reinforced: Boolean,
-    onSelectExperiment: (LabExperiment) -> Unit,
+    onSelectChallenge: (EngineeringChallenge) -> Unit,
     onSelectGravity: (PlanetGravity) -> Unit,
-    onRunPrimaryAction: () -> Unit,
-    onResetLab: () -> Unit,
-    onSpawnSteelBall: () -> Unit,
-    onSpawnElasticCube: () -> Unit,
+    onAdjustElevation: (Float) -> Unit,
+    onAdjustSpeed: (Float) -> Unit,
+    onFireCannon: () -> Unit,
+    onResetBaseline: () -> Unit,
+    onSpawnSandboxPiece: (String) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -59,7 +61,7 @@ fun LabControlsPanel(
             .border(1.dp, PicoTheme.colorScheme.dividerLine, PanelShape)
             .padding(22.dp)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Header
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -70,45 +72,40 @@ fun LabControlsPanel(
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "Multi-Gravity 3D Physics Lab · ${telemetry.activeDynamicCount} bodies · ${"%.1f".format(telemetry.totalMassKg)} kg",
+                text = "AI Structural Physics Lab · Gen ${telemetry.generation} · ${"%.1f".format(telemetry.totalMassKg)} kg",
                 style = PicoTheme.typography.bodySmall,
                 color = PicoTheme.colorScheme.labelSecondary,
             )
         }
 
-        // Experiment selector
-        SectionTitle("Physics Experiments")
+        // Engineering Challenges
+        SectionTitle("Engineering Missions")
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            LabExperiment.entries.forEach { exp ->
+            EngineeringChallenge.entries.forEach { ch ->
                 SelectableChip(
-                    label = exp.title,
-                    selected = exp == telemetry.experiment,
+                    label = ch.title,
+                    selected = ch == telemetry.challenge,
                     modifier = Modifier.weight(1f),
-                    contentDesc = "Experiment ${exp.title}",
-                    onClick = { onSelectExperiment(exp) },
+                    contentDesc = "Challenge ${ch.title}",
+                    onClick = { onSelectChallenge(ch) },
                 )
             }
         }
-        Text(
-            text = telemetry.experiment.subtitle,
-            style = PicoTheme.typography.bodySmall,
-            color = PicoTheme.colorScheme.labelSecondary,
-        )
 
-        // Planetary Gravity Field Switcher (native PhysicsWorldComponent.gravity)
-        SectionTitle("Planetary Gravity Field")
+        // Planetary Gravity Field Switcher (bends 3D cyan trajectory arc live!)
+        SectionTitle("Planetary Gravity Field (${"%.2f".format(telemetry.planet.gravityY)} m/s²)")
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            PlanetGravity.entries.forEach { planet ->
+            PlanetGravity.entries.forEach { p ->
                 Button(
-                    onClick = { onSelectGravity(planet) },
+                    onClick = { onSelectGravity(p) },
                     size = ButtonDefaults.Regular,
-                    colors = if (planet == telemetry.planet) {
+                    colors = if (p == telemetry.planet) {
                         ButtonDefaults.buttonColors(
                             containerColor = PicoTheme.colorScheme.interaction,
                             contentColor = PicoTheme.colorScheme.labelPrimaryLight,
@@ -118,26 +115,58 @@ fun LabControlsPanel(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .semantics { contentDescription = "Set Gravity ${planet.label}" },
+                        .semantics { contentDescription = "Set Gravity ${p.label}" },
                 ) {
-                    Text(planet.label, maxLines = 1)
+                    Text(p.label, maxLines = 1)
                 }
             }
         }
-        Text(
-            text = "${telemetry.planet.label}: ${"%.2f".format(telemetry.planet.gravityY)} m/s² (${telemetry.planet.gRatio}) — ${telemetry.planet.description}",
-            style = PicoTheme.typography.bodyTiny,
-            color = PicoTheme.colorScheme.labelSecondary,
-        )
 
-        // Primary Physics Action Buttons (Native SpatialUI Buttons for reliable A11Y & spatial click)
-        SectionTitle("Live Kinetic Launcher")
+        // Articulated Rail-Cannon Aiming Controls
+        SectionTitle(
+            "Rail-Cannon: ${telemetry.cannon.elevationDeg.roundToInt()}° · ${"%.1f".format(telemetry.cannon.speedMs)} m/s (${"%.0f".format(telemetry.cannon.muzzleKineticJ)} J)",
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Button(
+                onClick = { onAdjustElevation(-5f) },
+                size = ButtonDefaults.Regular,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = "Lower Cannon Elevation" },
+            ) { Text("Elev -5°", maxLines = 1) }
+            Button(
+                onClick = { onAdjustElevation(5f) },
+                size = ButtonDefaults.Regular,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = "Raise Cannon Elevation" },
+            ) { Text("Elev +5°", maxLines = 1) }
+            Button(
+                onClick = { onAdjustSpeed(-0.8f) },
+                size = ButtonDefaults.Regular,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = "Decrease Cannon Speed" },
+            ) { Text("Vel -", maxLines = 1) }
+            Button(
+                onClick = { onAdjustSpeed(0.8f) },
+                size = ButtonDefaults.Regular,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = "Increase Cannon Speed" },
+            ) { Text("Vel +", maxLines = 1) }
+        }
+
+        // Primary Action Buttons
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Button(
-                onClick = onRunPrimaryAction,
+                onClick = onFireCannon,
                 size = ButtonDefaults.Regular,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PicoTheme.colorScheme.interaction,
@@ -145,50 +174,52 @@ fun LabControlsPanel(
                 ),
                 modifier = Modifier
                     .weight(1.25f)
-                    .semantics { contentDescription = "Run Physics Action ${telemetry.experiment.actionLabel}" },
+                    .semantics { contentDescription = "Fire Rail Cannon" },
             ) {
-                Text(telemetry.experiment.actionLabel, maxLines = 1)
+                Text("Fire Cannon", maxLines = 1)
             }
             Button(
-                onClick = onResetLab,
+                onClick = onResetBaseline,
                 size = ButtonDefaults.Regular,
                 modifier = Modifier
                     .weight(0.85f)
-                    .semantics { contentDescription = "Reset Physics Lab" },
+                    .semantics { contentDescription = "Reset Baseline Challenge" },
             ) {
-                Text("Reset Lab", maxLines = 1)
+                Text("Gen 1 Reset", maxLines = 1)
             }
         }
 
-        // Specimen spawners
-        SectionTitle("Drop Extra Specimens")
+        // Sandbox Builder Spawners
+        SectionTitle("Drop Sandbox Fortifications")
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Button(
-                onClick = onSpawnSteelBall,
+                onClick = { onSpawnSandboxPiece("shock_bumper") },
                 size = ButtonDefaults.Regular,
                 modifier = Modifier
                     .weight(1f)
-                    .semantics { contentDescription = "Spawn Steel Cannonball" },
-            ) {
-                Text("+ 8kg Steel Ball", maxLines = 1)
-            }
+                    .semantics { contentDescription = "Spawn Shock Bumper" },
+            ) { Text("+ Bumper", maxLines = 1) }
             Button(
-                onClick = onSpawnElasticCube,
+                onClick = { onSpawnSandboxPiece("walnut_block") },
                 size = ButtonDefaults.Regular,
                 modifier = Modifier
                     .weight(1f)
-                    .semantics { contentDescription = "Spawn Elastic Bounce Cube" },
-            ) {
-                Text("+ Bounce Cube", maxLines = 1)
-            }
+                    .semantics { contentDescription = "Spawn Walnut Ballast" },
+            ) { Text("+ Ballast", maxLines = 1) }
+            Button(
+                onClick = { onSpawnSandboxPiece("stone_pier") },
+                size = ButtonDefaults.Regular,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = "Spawn Stone Pier" },
+            ) { Text("+ Pier", maxLines = 1) }
         }
 
-        val statusBadge = if (reinforced) "Reinforced Buttress Mode Active" else "Standard Arch Mode"
         Text(
-            text = "$statusBadge · Pinch or drag any block directly on the optical bench.",
+            text = "Cyan 3D arc previews real gravity trajectory. Pinch or drag any block directly on the optical bench.",
             style = PicoTheme.typography.bodyTiny,
             color = PicoTheme.colorScheme.labelTertiary,
         )
@@ -198,15 +229,16 @@ fun LabControlsPanel(
 @Composable
 fun LabTelemetryPanel(
     telemetry: PhysicsLabTelemetry,
-    report: LabAiReport,
-    isAnalyzing: Boolean,
-    onRunAiAnalysis: () -> Unit,
-    onReinforceAndReset: () -> Unit,
+    response: AiArchitectResponse,
+    isRedesigning: Boolean,
+    providerBadge: String,
+    onAiRedesignAndBuild: () -> Unit,
+    onRebuildCurrentGen: () -> Unit,
 ) {
-    val integrityColor = when {
-        telemetry.structuralIntegrityPct >= 80 -> PicoTheme.colorScheme.interaction
-        telemetry.structuralIntegrityPct >= 50 -> PicoTheme.colorScheme.alert
-        else -> PicoTheme.colorScheme.error
+    val statusColor = when (telemetry.missionStatus) {
+        MissionStatus.READY -> PicoTheme.colorScheme.interaction
+        MissionStatus.PASSED -> PicoTheme.colorScheme.interaction
+        MissionStatus.FAILED -> PicoTheme.colorScheme.error
     }
 
     Column(
@@ -217,9 +249,9 @@ fun LabTelemetryPanel(
             .border(1.dp, PicoTheme.colorScheme.dividerLine, PanelShape)
             .padding(22.dp)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Header + High-contrast Structural Integrity Pill
+        // Header + High-contrast Mission Pill
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -227,13 +259,13 @@ fun LabTelemetryPanel(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "AI Physics Telemetry",
+                    text = "AI Structural Architect",
                     style = PicoTheme.typography.titleLarge,
                     color = PicoTheme.colorScheme.labelPrimary,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "${report.sourceLabel} · ${report.headline}",
+                    text = "$providerBadge · Gen ${telemetry.generation}",
                     style = PicoTheme.typography.bodySmall,
                     color = PicoTheme.colorScheme.labelSecondary,
                     maxLines = 1,
@@ -243,15 +275,16 @@ fun LabTelemetryPanel(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(14.dp))
-                    .background(integrityColor)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .background(statusColor)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "${telemetry.structuralIntegrityPct}%",
-                    style = PicoTheme.typography.titleMedium,
+                    text = telemetry.missionStatus.badgeText,
+                    style = PicoTheme.typography.labelLarge,
                     color = PicoTheme.colorScheme.labelPrimaryLight,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 1,
                 )
             }
         }
@@ -261,13 +294,13 @@ fun LabTelemetryPanel(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            MetricTile("Gravity", "${"%.1f".format(telemetry.planet.gravityY)}", Modifier.weight(1f))
-            MetricTile("Impacts", "${telemetry.collisionCount}", Modifier.weight(1f))
+            MetricTile("Integrity", "${telemetry.structuralIntegrityPct}%", Modifier.weight(1f))
+            MetricTile("Impacts", "${telemetry.collisionCount}", Modifier.weight(0.9f))
             MetricTile("Impulse", "${"%.1f".format(telemetry.peakImpulseNs)}Ns", Modifier.weight(1.1f))
-            MetricTile("Kinetic", "${"%.1f".format(telemetry.kineticEnergyJ)}J", Modifier.weight(1f))
+            MetricTile("Kinetic", "${"%.0f".format(telemetry.kineticEnergyJ)}J", Modifier.weight(0.95f))
         }
 
-        // Real-time Speed & Energy bar
+        // Core Objective Strip
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -279,60 +312,64 @@ fun LabTelemetryPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Peak v: ${"%.2f".format(telemetry.peakSpeedMs)} m/s · U: ${"%.1f".format(telemetry.potentialEnergyJ)} J",
+                text = if (telemetry.reactorCoreIntact) {
+                    "Sapphire Core: SEATED"
+                } else {
+                    "Sapphire Core: DROPPED (${"%.2f".format(telemetry.reactorDropMeters)} m)"
+                },
                 style = PicoTheme.typography.bodySmall,
-                color = PicoTheme.colorScheme.labelSecondary,
+                color = if (telemetry.reactorCoreIntact) PicoTheme.colorScheme.interaction else PicoTheme.colorScheme.error,
+                fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = if (telemetry.peakSpeedMs > 0.08f) "SIMULATING" else "SETTLED",
+                text = "U: ${"%.0f".format(telemetry.potentialEnergyJ)} J",
                 style = PicoTheme.typography.labelMedium,
-                color = if (telemetry.peakSpeedMs > 0.08f) PicoTheme.colorScheme.alert else PicoTheme.colorScheme.interaction,
-                fontWeight = FontWeight.Bold,
+                color = PicoTheme.colorScheme.labelSecondary,
             )
         }
 
-        // AI Lab Engineer Action Buttons
+        // Closed-Loop AI Redesign Action Row
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Button(
-                onClick = onRunAiAnalysis,
-                enabled = !isAnalyzing,
-                size = ButtonDefaults.Regular,
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics { contentDescription = "Run AI Physics Analysis" },
-            ) {
-                Text(if (isAnalyzing) "Analyzing..." else "AI Lab Report")
-            }
-            Button(
-                onClick = onReinforceAndReset,
-                enabled = !isAnalyzing,
+                onClick = onAiRedesignAndBuild,
+                enabled = !isRedesigning,
                 size = ButtonDefaults.Regular,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PicoTheme.colorScheme.interaction,
                     contentColor = PicoTheme.colorScheme.labelPrimaryLight,
                 ),
                 modifier = Modifier
-                    .weight(1f)
-                    .semantics { contentDescription = "Reinforce And Reset Structure" },
+                    .weight(1.3f)
+                    .semantics { contentDescription = "AI Diagnose And Redesign Structure" },
             ) {
-                Text("Reinforce Arch")
+                Text(if (isRedesigning) "Designing Gen ${telemetry.generation + 1}..." else "AI Redesign & Build", maxLines = 1)
+            }
+            Button(
+                onClick = onRebuildCurrentGen,
+                enabled = !isRedesigning,
+                size = ButtonDefaults.Regular,
+                modifier = Modifier
+                    .weight(0.8f)
+                    .semantics { contentDescription = "Rebuild Current Generation" },
+            ) {
+                Text("Rebuild", maxLines = 1)
             }
         }
 
-        // Summary + Recommendation
+        // AI Diagnosis & Rationale
         Text(
-            text = "${report.summary} ${report.recommendation}",
+            text = "${response.headline}: ${response.recommendation}",
             style = PicoTheme.typography.bodySmall,
             color = PicoTheme.colorScheme.labelPrimary,
         )
 
-        // Findings cards
-        SectionTitle("Live Mechanics Analysis (${report.findings.size})")
+        // Findings List
+        SectionTitle("Live Physics & AI Diagnostics (${response.findings.size})")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            report.findings.forEach { finding ->
+            response.findings.forEach { finding ->
                 FindingCard(finding)
             }
         }
@@ -367,7 +404,7 @@ private fun SelectableChip(
             .spatialHoverEffect()
             .clickable(onClick = onClick)
             .semantics { contentDescription = contentDesc }
-            .padding(horizontal = 10.dp, vertical = 9.dp),
+            .padding(horizontal = 8.dp, vertical = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -409,12 +446,12 @@ private fun FindingCard(finding: LabFinding) {
     val color = when (finding.severity) {
         LabFindingSeverity.CRITICAL -> PicoTheme.colorScheme.error
         LabFindingSeverity.WARNING -> PicoTheme.colorScheme.alert
-        LabFindingSeverity.INFO -> PicoTheme.colorScheme.interaction
+        LabFindingSeverity.PASS -> PicoTheme.colorScheme.interaction
     }
     val tag = when (finding.severity) {
-        LabFindingSeverity.CRITICAL -> "COLLAPSE"
-        LabFindingSeverity.WARNING -> "ACTIVE"
-        LabFindingSeverity.INFO -> "OK"
+        LabFindingSeverity.CRITICAL -> "FAIL"
+        LabFindingSeverity.WARNING -> "IMPACT"
+        LabFindingSeverity.PASS -> "PASS"
     }
     Column(
         modifier = Modifier
@@ -422,8 +459,8 @@ private fun FindingCard(finding: LabFinding) {
             .clip(CardShape)
             .background(PicoTheme.colorScheme.fillSecondary)
             .border(1.dp, color.copy(alpha = 0.65f), CardShape)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(11.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
