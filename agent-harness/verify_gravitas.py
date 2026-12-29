@@ -188,16 +188,29 @@ def extract_telemetry(raw_query: str) -> Dict[str, Any]:
     hits_m = re.search(r"(\d+)\s+Impacts", raw_query) or re.search(r"(\d+)\s+hits", raw_query)
     imp_m = re.search(r"(\d+\.\d+)Ns", raw_query)
     gen_m = re.search(r"·\s*Gen\s+(\d+)", raw_query) or re.search(r"Gen\s+(\d+)", raw_query)
+    provider_m = re.search(r"((?:Gemini[^·\"\\n]+|Claude[^·\"\\n]+|Mechanics Solver[^·\"\\n]*))\s*·\s*Gen\s+\d+", raw_query)
     status = "CORE SAVED" if "CORE SAVED" in raw_query else ("CORE LOST" if "CORE LOST" in raw_query else ("READY" if "READY" in raw_query else None))
     core_seated = "Sapphire Core: SEATED" in raw_query
     return {
         "generation": int(gen_m.group(1)) if gen_m else None,
+        "providerLabel": provider_m.group(1).strip() if provider_m else None,
         "missionStatus": status,
         "coreSeated": core_seated,
         "integrityPct": int(pct_m.group(1)) if pct_m else None,
         "collisionHits": int(hits_m.group(1)) if hits_m else None,
         "peakImpulseNs": float(imp_m.group(1)) if imp_m else None,
     }
+
+
+def has_live_key_configured() -> bool:
+    lp = PROJECT_ROOT / "local.properties"
+    if lp.exists():
+        for line in lp.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if "=" in line and not line.strip().startswith("#"):
+                k, v = line.split("=", 1)
+                if k.strip() in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY") and len(v.strip()) > 10:
+                    return True
+    return bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"))
 
 
 def main() -> int:
@@ -347,13 +360,19 @@ def main() -> int:
             "capture": cap_g1_after,
         }
 
-        # Gate 6 (HARD CLOSED-LOOP AI REDESIGN GATE): Click "AI Redesign & Build" -> Gen 2 stands rock-solid at 100%!
+        # Gate 6 (HARD CLOSED-LOOP AI REDESIGN GATE): Click "AI Redesign & Build" -> wait for live Gemini + Gen 2 equilibrium!
         ai_res = click_control(device_id, cached_controls, "ai diagnose and redesign")
-        time.sleep(4.5)  # Allow live Gemini API roundtrip (if configured) + bottom-to-top assembly
-        controls_3, raw_q3 = query_controls(device_id)
+        time.sleep(3.5)
+        controls_3, raw_q3 = [], ""
+        tel_g2_before: Dict[str, Any] = {}
+        for _ in range(4):
+            controls_3, raw_q3 = query_controls(device_id)
+            tel_g2_before = extract_telemetry(raw_q3)
+            if (tel_g2_before.get("generation") or 1) >= 2 and "Designing Gen" not in raw_q3:
+                break
+            time.sleep(2.5)
         if controls_3:
             cached_controls = controls_3
-        tel_g2_before = extract_telemetry(raw_q3)
         cap_g2_before = capture_spatial(device_id, ARTIFACTS_DIR / "gen2_redesigned_100.png")
         report["checks"]["gen2AiRedesignGate"] = {
             "passed": ai_res["passed"]
@@ -444,6 +463,20 @@ def main() -> int:
             ln for ln in log_out.splitlines()
             if ("GravitasStage" in ln or "GravitasAiArchitect" in ln)
         ]
+        live_ai_logs = [
+            ln for ln in physics_logs
+            if "GravitasAiArchitect" in ln and "synthesized Gen 2 blueprint" in ln
+        ]
+        live_key_expected = has_live_key_configured()
+        ui_shows_live = "(Live)" in str(tel_g2_before.get("providerLabel") or "")
+        if live_key_expected:
+            report["checks"]["liveFrontierAiProof"] = {
+                "passed": bool(live_ai_logs) and ui_shows_live,
+                "liveKeyConfigured": True,
+                "uiProviderLabel": tel_g2_before.get("providerLabel"),
+                "liveSynthesisLogs": live_ai_logs[-4:],
+            }
+
         report["checks"]["installAndLaunch"] = {
             "passed": code_i == 0 and code_l == 0 and in_fg and not crashes,
             "installSec": sec_i,

@@ -21,7 +21,7 @@ import java.net.URL
 private const val TAG = "GravitasAiArchitect"
 
 /**
- * Closed-Loop Frontier AI Structural Architect (Gemini 2.5 Flash / Claude Sonnet).
+ * Closed-Loop Frontier AI Structural Architect (Gemini 3.5 Flash-Lite / Gemini 3.5 Flash / Claude Sonnet).
  *
  * Reads REAL post-impact ECS block displacements, CollisionEvents peak impulse (N*s),
  * cannonball momentum (p = m*v), and planetary gravity, then synthesizes a brand-new
@@ -29,11 +29,18 @@ private const val TAG = "GravitasAiArchitect"
  */
 object FrontierGravitasArchitect {
 
+    private val GEMINI_MODEL_CASCADE = listOf(
+        "gemini-3.5-flash-lite" to "Gemini 3.5 Flash-Lite",
+        "gemini-3.1-flash-lite" to "Gemini 3.1 Flash-Lite",
+        "gemini-3.5-flash" to "Gemini 3.5 Flash",
+        "gemini-flash-latest" to "Gemini Flash",
+    )
+
     fun isLiveKeyConfigured(): Boolean =
         BuildConfig.GEMINI_API_KEY.trim().isNotEmpty() || BuildConfig.ANTHROPIC_API_KEY.trim().isNotEmpty()
 
     fun activeProviderName(): String = when {
-        BuildConfig.GEMINI_API_KEY.trim().isNotEmpty() -> "Gemini 2.5 Flash (Live)"
+        BuildConfig.GEMINI_API_KEY.trim().isNotEmpty() -> "Gemini 3.5 Flash-Lite (Live)"
         BuildConfig.ANTHROPIC_API_KEY.trim().isNotEmpty() -> "Claude Sonnet (Live)"
         else -> "Mechanics Solver (Offline)"
     }
@@ -61,22 +68,25 @@ object FrontierGravitasArchitect {
         }
 
         val prompt = buildClosedLoopPrompt(telemetry, currentBlueprint, nextGen)
-        val provider = if (geminiKey.isNotEmpty()) "Gemini 2.5 Flash" else "Claude Sonnet"
         try {
-            val raw = if (geminiKey.isNotEmpty()) {
-                callGeminiJson(geminiKey, prompt)
+            val resultPair: Pair<String, String>? = if (geminiKey.isNotEmpty()) {
+                callGeminiCascadeJson(geminiKey, prompt)
             } else {
-                callAnthropicJson(anthropicKey, prompt)
+                callAnthropicJson(anthropicKey, prompt)?.let { it to "Claude Sonnet" }
             }
-            if (!raw.isNullOrBlank()) {
+            if (resultPair != null) {
+                val (raw, provider) = resultPair
                 val parsed = parseBlueprintResponse(raw, telemetry, nextGen, provider)
                 if (parsed != null) {
-                    Log.i(TAG, "Live $provider synthesized Gen $nextGen blueprint: ${parsed.proposedBlueprint?.name} (${parsed.proposedBlueprint?.blocks?.size} blocks)")
+                    Log.i(
+                        TAG,
+                        "Live $provider synthesized Gen $nextGen blueprint: ${parsed.proposedBlueprint?.name} (${parsed.proposedBlueprint?.blocks?.size} blocks) | headline=${parsed.headline}",
+                    )
                     return@withContext parsed
                 }
             }
         } catch (e: Exception) {
-            Log.w(TAG, "$provider API error, falling back cleanly: ${e.message}")
+            Log.w(TAG, "Frontier API error, falling back cleanly: ${e.message}")
         }
         fallbackResponse
     }
@@ -105,10 +115,10 @@ Available catalog specimenId values (exact):
 - "shock_bumper" (0.18w x 0.26h x 0.24d m, 4.6 kg, restitution=0.82 — sacrificial elastomer energy absorber)
 - "reactor_core" (0.20w x 0.22h x 0.20d m, 2.4 kg — MUST include exactly ONE with role="core" elevated on tier=2 deck!)
 
-Design a Gen $nextGen 3D structure (5 to 8 blocks) within x in [-0.24, 0.88] at z=${StructureCompiler.BENCH_Z} that SURVIVES the exact same cannonball shot and keeps reactor_core seated!
-Physics engineering rules:
-1. Place a sacrificial blast shield (walnut_block on tier=0 + shock_bumper on tier=1 around x=-0.16) on the incoming cannonball axis to absorb impact energy.
-2. Place the main aqueduct behind it (two stone_pier on tier=0 spaced 0.46m apart, e.g. x=0.30 and x=0.76, optionally a center walnut_block ballast at x=0.53 tier=0).
+Design a Gen $nextGen 3D structure (7 to 8 blocks) within x in [-0.24, 0.88] at z=${StructureCompiler.BENCH_Z} that SURVIVES the exact same cannonball shot and keeps reactor_core seated!
+Physics engineering rules (empirically verified on this exact 8 kg cannon):
+1. Place a sacrificial blast shield (walnut_block on tier=0 + shock_bumper on tier=1 at x=-0.16) directly on the incoming cannonball axis to deflect the primary 8 kg strike.
+2. Place the main aqueduct set back behind the shield: two stone_pier on tier=0 spaced 0.46m apart (x=0.30 and x=0.76) PLUS a REQUIRED heavy walnut_block compression shear-brace at x=0.53 tier=0 wedged between the two piers (without this center ballast brace, secondary bumper debris topples the front pier!).
 3. Span a steel_girder across both piers at tier=1 (centered at x=0.53) and place reactor_core on top at tier=2 (x=0.53).
 
 Return ONLY strict valid JSON with this exact schema:
@@ -210,16 +220,8 @@ Return ONLY strict valid JSON with this exact schema:
         )
     }
 
-    private fun callGeminiJson(apiKey: String, prompt: String): String? {
-        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$apiKey")
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = 10000
-            readTimeout = 18000
-            doOutput = true
-            setRequestProperty("Content-Type", "application/json")
-        }
-        val payload = JSONObject()
+    private fun callGeminiCascadeJson(apiKey: String, prompt: String): Pair<String, String>? {
+        val payloadBytes = JSONObject()
             .put(
                 "contents",
                 JSONArray().put(
@@ -232,20 +234,49 @@ Return ONLY strict valid JSON with this exact schema:
                     .put("responseMimeType", "application/json")
                     .put("temperature", 0.35),
             )
-        conn.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
-        if (conn.responseCode !in 200..299) {
-            val err = conn.errorStream?.bufferedReader()?.use { it.readText() } ?: "HTTP ${conn.responseCode}"
-            Log.w(TAG, "Gemini HTTP ${conn.responseCode}: ${err.take(200)}")
-            return null
+            .toString()
+            .toByteArray(Charsets.UTF_8)
+
+        for ((modelId, displayName) in GEMINI_MODEL_CASCADE) {
+            val attempts = if (modelId == "gemini-3.5-flash-lite") 2 else 1
+            repeat(attempts) { attempt ->
+                try {
+                    val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$modelId:generateContent?key=$apiKey")
+                    val conn = (url.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        connectTimeout = 8000
+                        readTimeout = 15000
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json")
+                    }
+                    conn.outputStream.use { it.write(payloadBytes) }
+                    val code = conn.responseCode
+                    if (code !in 200..299) {
+                        val err = conn.errorStream?.bufferedReader()?.use { it.readText() } ?: "HTTP $code"
+                        Log.w(TAG, "Gemini [$modelId] attempt ${attempt + 1} HTTP $code: ${err.take(180)}")
+                        if (code == 503 && attempt + 1 < attempts) {
+                            Thread.sleep(700L)
+                        }
+                        return@repeat
+                    }
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val root = JSONObject(body)
+                    val text = root.optJSONArray("candidates")
+                        ?.optJSONObject(0)
+                        ?.optJSONObject("content")
+                        ?.optJSONArray("parts")
+                        ?.optJSONObject(0)
+                        ?.optString("text")
+                    if (!text.isNullOrBlank()) {
+                        Log.i(TAG, "Gemini [$modelId] HTTP 200 (${text.length} chars)")
+                        return text to displayName
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Gemini [$modelId] exception: ${e.message}")
+                }
+            }
         }
-        val body = conn.inputStream.bufferedReader().use { it.readText() }
-        val root = JSONObject(body)
-        return root.optJSONArray("candidates")
-            ?.optJSONObject(0)
-            ?.optJSONObject("content")
-            ?.optJSONArray("parts")
-            ?.optJSONObject(0)
-            ?.optString("text")
+        return null
     }
 
     private fun callAnthropicJson(apiKey: String, prompt: String): String? {

@@ -236,8 +236,12 @@ object GravitasPhysicsEngine {
 
                 if (p.role == "core" || p.specimenId == "reactor_core") {
                     coreDrop = drop
-                    // Core fails if it drops > 14 cm off its deck or drifts > 22 cm
-                    coreIntact = drop < 0.14f && drift < 0.22f && p.y >= TABLE_TOP_Y - 0.04f
+                    // Core fails if it drops > 14 cm off its deck or drifts > 22 cm (weightless upward float in Zero-G stays intact)
+                    coreIntact = if (planet == PlanetGravity.ZERO_G) {
+                        p.y >= TABLE_TOP_Y - 0.04f
+                    } else {
+                        drop < 0.14f && drift < 0.22f && p.y >= TABLE_TOP_Y - 0.04f
+                    }
                 }
             }
         }

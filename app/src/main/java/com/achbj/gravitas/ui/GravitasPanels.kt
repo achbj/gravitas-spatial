@@ -422,6 +422,7 @@ private fun MetricTile(label: String, value: String, modifier: Modifier = Modifi
         modifier = modifier
             .clip(CardShape)
             .background(PicoTheme.colorScheme.fillSecondary)
+            .semantics(mergeDescendants = true) { contentDescription = "$value $label" }
             .padding(horizontal = 8.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),

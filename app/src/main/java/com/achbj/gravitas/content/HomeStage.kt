@@ -587,6 +587,7 @@ fun HomeStage() {
     var collisionSubscription by remember { mutableStateOf<Cancellable?>(null) }
 
     var telemetry by remember { mutableStateOf(PhysicsLabTelemetry()) }
+    var liveAiSynthesis by remember { mutableStateOf<com.achbj.gravitas.model.AiArchitectResponse?>(null) }
     var aiResponse by remember {
         mutableStateOf(
             GravitasPhysicsEngine.analyzeDeterministic(
@@ -611,6 +612,7 @@ fun HomeStage() {
         targetPlanet: PlanetGravity = latestPlanet.value,
         targetCannon: CannonConfig = latestCannon.value,
         overrideAiSource: String = bp.sourceLabel,
+        liveResponseOverride: com.achbj.gravitas.model.AiArchitectResponse? = null,
     ) {
         challenge = targetChallenge
         planet = targetPlanet
@@ -619,6 +621,7 @@ fun HomeStage() {
         collisionCount = 0
         peakImpulseNs = 0f
         shotsFired = 0
+        liveAiSynthesis = liveResponseOverride
         controller.setGravity(scope, targetPlanet, targetCannon)
         controller.loadBlueprint(scope, bp)
         val freshTelemetry = PhysicsLabTelemetry(
@@ -632,7 +635,7 @@ fun HomeStage() {
             structuralTotal = bp.blocks.size,
         )
         telemetry = freshTelemetry
-        aiResponse = GravitasPhysicsEngine.analyzeDeterministic(freshTelemetry, bp, overrideAiSource)
+        aiResponse = liveResponseOverride ?: GravitasPhysicsEngine.analyzeDeterministic(freshTelemetry, bp, overrideAiSource)
     }
 
     // Live rigid-body telemetry readback — skips no-op state writes so SpatialUI stays A11Y-idle when settled
@@ -655,11 +658,23 @@ fun HomeStage() {
                 if (updated != telemetry) {
                     telemetry = updated
                     if (!isRedesigning) {
-                        aiResponse = GravitasPhysicsEngine.analyzeDeterministic(
-                            updated,
-                            latestBlueprint.value,
-                            aiResponse.sourceLabel,
-                        )
+                        val live = liveAiSynthesis
+                        if (live != null) {
+                            val livePhysicsCard = GravitasPhysicsEngine.analyzeDeterministic(
+                                updated,
+                                latestBlueprint.value,
+                                live.sourceLabel,
+                            ).findings.firstOrNull()
+                            aiResponse = live.copy(
+                                findings = listOfNotNull(livePhysicsCard) + live.findings.take(2),
+                            )
+                        } else {
+                            aiResponse = GravitasPhysicsEngine.analyzeDeterministic(
+                                updated,
+                                latestBlueprint.value,
+                                aiResponse.sourceLabel,
+                            )
+                        }
                     }
                 }
             }
@@ -784,7 +799,11 @@ fun HomeStage() {
                     telemetry = telemetry,
                     response = aiResponse,
                     isRedesigning = isRedesigning,
-                    providerBadge = FrontierGravitasArchitect.activeProviderName(),
+                    providerBadge = if (telemetry.generation <= 1) {
+                        FrontierGravitasArchitect.activeProviderName()
+                    } else {
+                        aiResponse.sourceLabel
+                    },
                     onAiRedesignAndBuild = {
                         if (isRedesigning) return@LabTelemetryPanel
                         isRedesigning = true
@@ -803,8 +822,8 @@ fun HomeStage() {
                                     targetPlanet = challenge.defaultPlanet,
                                     targetCannon = cannon,
                                     overrideAiSource = result.sourceLabel,
+                                    liveResponseOverride = if (result.sourceLabel.contains("(Live)")) result else null,
                                 )
-                                aiResponse = result
                                 audioPlayer.playSystem(SpatialSoundEffect.StateSuccess)
                             } finally {
                                 isRedesigning = false
@@ -855,12 +874,12 @@ fun HomeStage() {
 
             attachments.entity("lab_controls")?.let { panel ->
                 panel.setName("panel_lab_controls")
-                applyTransform(panel, x = -1.72f, y = 1.46f, z = -2.14f, yawDeg = 24f, rollDeg = 0f)
+                applyTransform(panel, x = -1.44f, y = 1.42f, z = -1.94f, yawDeg = 20f, rollDeg = 0f)
                 rootEntity.addChild(panel)
             }
             attachments.entity("lab_telemetry")?.let { panel ->
                 panel.setName("panel_lab_telemetry")
-                applyTransform(panel, x = 1.72f, y = 1.46f, z = -2.14f, yawDeg = -24f, rollDeg = 0f)
+                applyTransform(panel, x = 1.44f, y = 1.42f, z = -1.94f, yawDeg = -20f, rollDeg = 0f)
                 rootEntity.addChild(panel)
             }
 
